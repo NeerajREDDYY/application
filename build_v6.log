@@ -1,0 +1,16 @@
+
+> myorigins@1.0.0 android
+> expo run:android
+
+PluginError: Failed to resolve plugin for module "@react-native-voice/voice" relative to "/Users/saras/Desktop/myoriginsApp/application". Do you have node modules installed?
+PluginError: Failed to resolve plugin for module "@react-native-voice/voice" relative to "/Users/saras/Desktop/myoriginsApp/application". Do you have node modules installed?
+    at resolvePluginForModule (/Users/saras/Desktop/myoriginsApp/application/node_modules/@expo/config-plugins/src/utils/plugin-resolver.ts:52:9)
+    at resolveConfigPluginFunctionWithInfo (/Users/saras/Desktop/myoriginsApp/application/node_modules/@expo/config-plugins/src/utils/plugin-resolver.ts:110:50)
+    at resolveConfigPluginFunction (/Users/saras/Desktop/myoriginsApp/application/node_modules/@expo/config-plugins/src/utils/plugin-resolver.ts:104:22)
+    at withStaticPlugin (/Users/saras/Desktop/myoriginsApp/application/node_modules/@expo/config-plugins/src/plugins/withStaticPlugin.ts:79:47)
+    at reduce (/Users/saras/Desktop/myoriginsApp/application/node_modules/@expo/config-plugins/src/plugins/withPlugins.ts:20:59)
+    at Array.reduce (<anonymous>)
+    at withPlugins (/Users/saras/Desktop/myoriginsApp/application/node_modules/@expo/config-plugins/src/plugins/withPlugins.ts:20:18)
+    at withConfigPlugins (/Users/saras/Desktop/myoriginsApp/application/node_modules/@expo/config/src/plugins/withConfigPlugins.ts:19:25)
+    at fillAndReturnConfig (/Users/saras/Desktop/myoriginsApp/application/node_modules/@expo/config/src/Config.ts:152:52)
+    at getConfig (/Users/saras/Desktop/myoriginsApp/application/node_modules/@expo/config/src/Config.ts:217:10)

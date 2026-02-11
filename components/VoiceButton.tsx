@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { TouchableOpacity, StyleSheet, Animated, PermissionsAndroid, Platform, View } from 'react-native';
-import Voice, { SpeechResultsEvent, SpeechErrorEvent } from '@react-native-voice/voice';
+import { TouchableOpacity, StyleSheet, Animated, Platform, View } from 'react-native';
+import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
 import { Ionicons } from '@expo/vector-icons';
 import { moderateScale } from '../utils/responsive';
 import { useTheme } from '../theme/ThemeContext';
@@ -23,49 +23,39 @@ const VoiceButton: React.FC<VoiceButtonProps> = ({ onResult, isListening, setIsL
         onResultRef.current = onResult;
     }, [onResult]);
 
-    const onSpeechStart = (e: any) => {
-        console.log('Voice.onSpeechStart', e);
-    };
+    useSpeechRecognitionEvent("start", () => {
+        console.log('Voice.onSpeechStart');
+    });
 
-    const onSpeechEnd = (e: any) => {
-        console.log('Voice.onSpeechEnd', e);
+    useSpeechRecognitionEvent("end", () => {
+        console.log('Voice.onSpeechEnd');
         setIsListening(false);
-    };
+    });
 
-    const onSpeechResults = (e: SpeechResultsEvent) => {
-        console.log('Voice.onSpeechResults', e);
-        if (e.value && e.value.length > 0) {
-            onResultRef.current(e.value[0]);
-            stopListening();
+    useSpeechRecognitionEvent("result", (event) => {
+        console.log('Voice.onSpeechResults', event);
+        if (event.results && event.results.length > 0) {
+            // Take the first result or the highest confidence one
+             const result = event.results[0]?.transcript;
+             if (result) {
+                onResultRef.current(result);
+                stopListening();
+             }
         }
-    };
+    });
 
-    const onSpeechError = (e: SpeechErrorEvent) => {
-        console.error('Voice.onSpeechError', e);
+    useSpeechRecognitionEvent("error", (event) => {
+        console.error('Voice.onSpeechError', event);
         setIsListening(false);
-    };
+    });
 
-    const onSpeechVolumeChanged = (e: any) => {
-        // console.log('Voice.onSpeechVolumeChanged', e);
-    };
 
     const startListening = async () => {
         try {
-            if (Platform.OS === 'android') {
-                const granted = await PermissionsAndroid.request(
-                    PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
-                    {
-                        title: "Microphone Permission",
-                        message: "This app needs access to your microphone to transcribe your voice.",
-                        buttonNeutral: "Ask Me Later",
-                        buttonNegative: "Cancel",
-                        buttonPositive: "OK"
-                    }
-                );
-                if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
-                    console.log("Microphone permission denied");
-                    return;
-                }
+            const result = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+            if (!result.granted) {
+                console.log("Microphone permission denied");
+                return;
             }
 
             console.log('Starting Voice...');
@@ -94,7 +84,10 @@ const VoiceButton: React.FC<VoiceButtonProps> = ({ onResult, isListening, setIsL
                 ])
             ).start();
 
-            await Voice.start('en-IN');
+            await ExpoSpeechRecognitionModule.start({
+                lang: 'en-IN',
+                interimResults: true,
+            });
         } catch (e) {
             console.error('Voice.start error:', e);
             setIsListening(false);
@@ -116,23 +109,11 @@ const VoiceButton: React.FC<VoiceButtonProps> = ({ onResult, isListening, setIsL
             // Stop pulsing (reset to 1)
             pulse.setValue(1);
 
-            await Voice.stop();
+            await ExpoSpeechRecognitionModule.stop();
         } catch (e) {
             console.error('Voice.stop error:', e);
         }
     };
-
-    useEffect(() => {
-        Voice.onSpeechStart = onSpeechStart;
-        Voice.onSpeechEnd = onSpeechEnd;
-        Voice.onSpeechResults = onSpeechResults;
-        Voice.onSpeechError = onSpeechError;
-        Voice.onSpeechVolumeChanged = onSpeechVolumeChanged;
-
-        return () => {
-            Voice.destroy().then(Voice.removeAllListeners);
-        };
-    }, []);
 
     const toggleListening = () => {
         if (isListening) {
